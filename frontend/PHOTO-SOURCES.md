@@ -1,0 +1,2 @@
+# Stock photo references
+The UI uses remote Unsplash image URLs in `src/photos.js` and the staff login CSS. Unsplash license: https://unsplash.com/license . These are illustrative fallback photos, not photographs of the actual restaurant or its dishes. Admin-uploaded images take priority. Network access was unavailable during packaging, so image availability and individual photo attribution could not be verified. Replace fallback images with actual restaurant photographs before commercial launch if desired.
