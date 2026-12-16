@@ -1,0 +1,11 @@
+import * as service from '../services/category.js';
+import {categoryId,listQuery} from '../validators/category.js';
+import httpError from '../utils/httpError.js';
+const wrap=fn=>async(req,res,next)=>{try{await fn(req,res);}catch(e){next(e);}};
+const id=req=>{const r=categoryId.safeParse(req.params.id);if(!r.success)throw httpError(400,'Invalid category ID');return r.data;};
+export const list=admin=>wrap(async(req,res)=>{const r=listQuery.safeParse(req.query);if(!r.success||(!admin&&r.data.status!==undefined))throw httpError(400,'Invalid query parameters');res.json({success:true,data:await service.listCategories(r.data,admin)});});
+export const get=admin=>wrap(async(req,res)=>res.json({success:true,data:await service.getCategory(id(req),admin)}));
+export const create=wrap(async(req,res)=>res.status(201).json({success:true,data:await service.createCategory(req.validated)}));
+export const update=wrap(async(req,res)=>res.json({success:true,data:await service.updateCategory(id(req),req.validated)}));
+export const status=wrap(async(req,res)=>res.json({success:true,data:await service.setStatus(id(req),req.validated.isActive)}));
+export const remove=wrap(async(req,res)=>{await service.setStatus(id(req),false);res.json({success:true,message:'Category deactivated'});});

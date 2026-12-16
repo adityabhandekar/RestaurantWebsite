@@ -1,0 +1,11 @@
+import * as s from '../services/menu.js';
+import * as v from '../validators/menu.js';
+import httpError from '../utils/httpError.js';
+const wrap=fn=>async(req,res,next)=>{try{await fn(req,res);}catch(e){next(e);}};
+const id=req=>{const r=v.id.safeParse(req.params.id);if(!r.success)throw httpError(400,'Invalid menu item ID');return r.data;};
+export const list=admin=>wrap(async(req,res)=>{const r=v.query.safeParse(req.query);if(!r.success||(!admin&&(r.data.status!==undefined||r.data.available!==undefined)))throw httpError(400,'Invalid query parameters');res.json({success:true,data:await s.list(r.data,admin)});});
+export const get=admin=>wrap(async(req,res)=>res.json({success:true,data:await s.get(id(req),admin)}));
+export const create=wrap(async(req,res)=>res.status(201).json({success:true,data:await s.create(req.validated)}));
+export const update=wrap(async(req,res)=>res.json({success:true,data:await s.update(id(req),req.validated)}));
+export const flag=field=>wrap(async(req,res)=>res.json({success:true,data:await s.setFlag(id(req),field,req.validated[field])}));
+export const remove=wrap(async(req,res)=>{await s.setFlag(id(req),'isActive',false);res.json({success:true,message:'Menu item deactivated'});});

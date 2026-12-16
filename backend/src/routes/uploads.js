@@ -1,0 +1,23 @@
+import express from 'express';
+import multer from 'multer';
+import {v2 as cloudinary} from 'cloudinary';
+import {rateLimit} from 'express-rate-limit';
+import {authenticateAdmin,authorizeRoles} from '../middleware/adminAuth.js';
+import error from '../utils/httpError.js';
+const router=express.Router();
+const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:5*1024*1024,files:1,fields:0,parts:2}}).single('image');
+router.use(authenticateAdmin,authorizeRoles('OWNER','ADMIN'),rateLimit({windowMs:60000,limit:15}));
+router.post('/image',(req,res,next)=>upload(req,res,e=>e?next(error(e.code==='LIMIT_FILE_SIZE'?413:400,'Invalid image upload (maximum 5 MB)')):next()),async(req,res)=>{
+ const b=req.file?.buffer;
+ if(!b)throw error(400,'Image required');
+ const jpeg=b.length>3&&b[0]===255&&b[1]===216&&b[2]===255;
+ const png=b.length>8&&b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+ const webp=b.length>12&&b.toString('ascii',0,4)==='RIFF'&&b.toString('ascii',8,12)==='WEBP';
+ if(!jpeg&&!png&&!webp)throw error(415,'Only JPEG, PNG and WebP images allowed');
+ const {CLOUDINARY_CLOUD_NAME:cloud_name,CLOUDINARY_API_KEY:api_key,CLOUDINARY_API_SECRET:api_secret}=process.env;
+ if(!cloud_name||!api_key||!api_secret)throw error(503,'Image storage not configured');
+ cloudinary.config({cloud_name,api_key,api_secret,secure:true});
+ const result=await new Promise((resolve,reject)=>{const stream=cloudinary.uploader.upload_stream({resource_type:'image',folder:'restaurant',allowed_formats:['jpg','jpeg','png','webp'],overwrite:false,timeout:30000},(e,r)=>e?reject(error(502,'Image storage rejected upload')):resolve(r));stream.on('error',()=>reject(error(502,'Image upload failed')));stream.end(b);});
+ res.status(201).json({success:true,data:{url:result.secure_url,publicId:result.public_id,width:result.width,height:result.height}});
+});
+export default router;

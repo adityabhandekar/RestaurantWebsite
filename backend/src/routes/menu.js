@@ -1,0 +1,16 @@
+import {Router} from 'express';
+import * as c from '../controllers/menu.js';
+import * as v from '../validators/menu.js';
+import validate from '../middleware/validate.js';
+import {authenticateAdmin,authorizeRoles} from '../middleware/adminAuth.js';
+export const publicMenuRoutes=Router();
+publicMenuRoutes.get('/',c.list(false));
+publicMenuRoutes.get('/:id',c.get(false));
+export const adminMenuRoutes=Router();
+adminMenuRoutes.use((req,res,next)=>{res.set('Cache-Control','no-store');next();},authenticateAdmin,authorizeRoles('OWNER','ADMIN'));
+adminMenuRoutes.get('/',c.list(true));
+adminMenuRoutes.get('/:id',c.get(true));
+adminMenuRoutes.post('/',validate(v.item),c.create);
+adminMenuRoutes.put('/:id',validate(v.item),c.update);
+for(const [path,field] of Object.entries({availability:'isAvailable',status:'isActive',featured:'isFeatured',bestseller:'isBestseller'}))adminMenuRoutes.patch('/:id/'+path,validate(v.flag(field)),c.flag(field));
+adminMenuRoutes.delete('/:id',c.remove);

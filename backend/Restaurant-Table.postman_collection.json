@@ -1,0 +1,689 @@
+{
+  "info": {
+    "name": "Restaurant Table CRUD & QR",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@restaurant.com"
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "tableId",
+      "value": ""
+    },
+    {
+      "key": "tableNumber",
+      "value": ""
+    },
+    {
+      "key": "oldToken",
+      "value": ""
+    },
+    {
+      "key": "newToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/admin/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{adminEmail}}\", \"password\": \"{{adminPassword}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "if(pm.response.code === 200) { pm.collectionVariables.set(\"token\",pm.response.json().data.token); pm.collectionVariables.set(\"tableNumber\",\"TEST-\"+Date.now()); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/admin/tables",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "if(pm.response.code === 200) {  }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unauthorized",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/admin/tables",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 401\",()=>pm.response.to.have.status(401));",
+              "if(pm.response.code === 401) {  }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/admin/tables",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tableNumber\": \"{{tableNumber}}\", \"tableName\": \"Test table\", \"capacity\": 4}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\",()=>pm.response.to.have.status(201));",
+              "if(pm.response.code === 201) { pm.collectionVariables.set(\"tableId\",pm.response.json().data._id); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duplicate",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/admin/tables",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tableNumber\": \"{{tableNumber}}\", \"tableName\": \"Test table\", \"capacity\": 4}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 409\",()=>pm.response.to.have.status(409));",
+              "if(pm.response.code === 409) {  }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid capacity",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/admin/tables",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tableNumber\": \"{{tableNumber}}\", \"tableName\": \"Test table\", \"capacity\": 0}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 400\",()=>pm.response.to.have.status(400));",
+              "if(pm.response.code === 400) {  }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Details",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/admin/tables/{{tableId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "if(pm.response.code === 200) {  }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/v1/admin/tables/{{tableId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tableNumber\": \"{{tableNumber}}\", \"tableName\": \"Test table\", \"capacity\": 6}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "if(pm.response.code === 200) {  }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "QR",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/admin/tables/{{tableId}}/qr",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "if(pm.response.code === 200) { pm.collectionVariables.set(\"oldToken\",pm.response.json().data.url.split(\"/\").pop()); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PNG",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/admin/tables/{{tableId}}/qr/download",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "if(pm.response.code === 200) { pm.test(\"PNG\",()=>pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"image/png\")); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public lookup",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/tables/qr/{{oldToken}}",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "if(pm.response.code === 200) {  }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Regenerate",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/admin/tables/{{tableId}}/qr/regenerate",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "if(pm.response.code === 200) {  }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Old token rejected",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/tables/qr/{{oldToken}}",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 404\",()=>pm.response.to.have.status(404));",
+              "if(pm.response.code === 404) {  }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "New QR",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/admin/tables/{{tableId}}/qr",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "if(pm.response.code === 200) { pm.collectionVariables.set(\"newToken\",pm.response.json().data.url.split(\"/\").pop()); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "New token",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/tables/qr/{{newToken}}",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "if(pm.response.code === 200) {  }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Occupied reserved",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/admin/tables/{{tableId}}/status",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"OCCUPIED\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 409\",()=>pm.response.to.have.status(409));",
+              "if(pm.response.code === 409) {  }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deactivate",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/admin/tables/{{tableId}}/status",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"INACTIVE\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "if(pm.response.code === 200) {  }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inactive lookup",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/tables/qr/{{newToken}}",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 404\",()=>pm.response.to.have.status(404));",
+              "if(pm.response.code === 404) {  }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reactivate",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/admin/tables/{{tableId}}/status",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"AVAILABLE\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "if(pm.response.code === 200) {  }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/v1/admin/tables/{{tableId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",()=>pm.response.to.have.status(200));",
+              "if(pm.response.code === 200) {  }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/admin/tables/bad",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 400\",()=>pm.response.to.have.status(400));",
+              "if(pm.response.code === 400) {  }"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

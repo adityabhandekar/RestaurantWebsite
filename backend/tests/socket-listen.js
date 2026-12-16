@@ -1,0 +1,10 @@
+import 'dotenv/config';
+import {io} from 'socket.io-client';
+const type=process.env.SOCKET_TEST_TYPE||'admin';
+const auth=type==='admin'?{type,token:process.env.SOCKET_TEST_TOKEN}:{type,orderId:process.env.SOCKET_TEST_ORDER_ID,trackingToken:process.env.SOCKET_TEST_TOKEN};
+if(!process.env.SOCKET_TEST_TOKEN)throw Error('Set SOCKET_TEST_TOKEN in terminal');
+const socket=io(process.env.SOCKET_TEST_URL||'http://localhost:5000',{auth});
+socket.on('connect',()=>console.log('Connected',socket.id));
+socket.on('connect_error',e=>console.error('Connection error:',e.message));
+for(const event of ['notifications:sync','order:notification','order:updated'])socket.on(event,data=>console.log(event,JSON.stringify(data,null,2)));
+process.on('SIGINT',()=>{socket.disconnect();process.exit(0);});

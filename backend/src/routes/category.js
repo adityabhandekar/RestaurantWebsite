@@ -1,0 +1,16 @@
+import {Router} from 'express';
+import * as c from '../controllers/category.js';
+import * as v from '../validators/category.js';
+import validate from '../middleware/validate.js';
+import {authenticateAdmin,authorizeRoles} from '../middleware/adminAuth.js';
+export const publicCategoryRoutes=Router();
+publicCategoryRoutes.get('/',c.list(false));
+publicCategoryRoutes.get('/:id',c.get(false));
+export const adminCategoryRoutes=Router();
+adminCategoryRoutes.use((req,res,next)=>{res.set('Cache-Control','no-store');next();},authenticateAdmin,authorizeRoles('OWNER','ADMIN'));
+adminCategoryRoutes.get('/',c.list(true));
+adminCategoryRoutes.get('/:id',c.get(true));
+adminCategoryRoutes.post('/',validate(v.createCategory),c.create);
+adminCategoryRoutes.put('/:id',validate(v.updateCategory),c.update);
+adminCategoryRoutes.patch('/:id/status',validate(v.statusCategory),c.status);
+adminCategoryRoutes.delete('/:id',c.remove);

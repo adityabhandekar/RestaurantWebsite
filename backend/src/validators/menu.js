@@ -1,0 +1,11 @@
+import {z} from 'zod';
+export const id=z.string().regex(/^[a-fA-F0-9]{24}$/);
+const name=z.string().trim().min(1).max(200);
+const money=z.number().int().min(0).max(100000000);
+const option=z.object({name,price:money}).strict();
+const options=z.array(option).max(30).refine(a=>new Set(a.map(x=>x.name.toLowerCase())).size===a.length,'Duplicate option names');
+const foodType=z.enum(['VEG','NON_VEG','EGG']);
+export const item=z.object({categoryId:id,name,slug:z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(200),description:z.string().trim().min(1).max(2000),price:money,foodType,images:z.array(z.object({url:z.string().url().max(2000).refine(v=>/^https?:\/\//i.test(v)),publicId:z.string().max(500).optional()}).strict()).max(10).default([]),variants:options.default([]),addOns:options.default([]),preparationTime:z.number().int().min(0).max(1440).default(0),isAvailable:z.boolean().optional(),isFeatured:z.boolean().optional(),isBestseller:z.boolean().optional()}).strict();
+export const flag=field=>z.object({[field]:z.boolean()}).strict();
+const bool=z.enum(['true','false']).transform(v=>v==='true');
+export const query=z.object({page:z.coerce.number().int().min(1).max(10000).default(1),limit:z.coerce.number().int().min(1).max(100).default(20),categoryId:id.optional(),foodType:foodType.optional(),search:z.string().trim().min(1).max(100).optional(),minPrice:z.coerce.number().int().min(0).max(100000000).optional(),maxPrice:z.coerce.number().int().min(0).max(100000000).optional(),featured:bool.optional(),bestseller:bool.optional(),available:bool.optional(),status:z.enum(['active','inactive','all']).optional(),sort:z.enum(['name','price_asc','price_desc','newest']).default('name')}).strict().refine(q=>q.minPrice===undefined||q.maxPrice===undefined||q.minPrice<=q.maxPrice,'Invalid price range');

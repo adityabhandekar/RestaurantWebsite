@@ -1,0 +1,16 @@
+import {Router} from 'express';
+import { rateLimit } from "express-rate-limit";
+import * as controller from '../controllers/adminAuth.js';
+import * as schema from '../validators/adminAuth.js';
+import validate from '../middleware/validate.js';
+import {authenticateAdmin,authorizeRoles} from '../middleware/adminAuth.js';
+const router=Router();
+const limiter=rateLimit({windowMs:15*60*1000,limit:10,standardHeaders:true,legacyHeaders:false,message:{success:false,message:'Too many attempts. Try again later.'}});
+router.use((req,res,next)=>{res.set('Cache-Control','no-store');next();});
+router.post('/login',limiter,validate(schema.login),controller.login);
+router.use(authenticateAdmin,authorizeRoles('OWNER','ADMIN','STAFF'));
+router.get('/profile',controller.profile);
+router.put('/profile',validate(schema.profile),controller.updateProfile);
+router.patch('/change-password',limiter,validate(schema.changePassword),controller.changePassword);
+router.post('/logout',controller.logout);
+export default router;

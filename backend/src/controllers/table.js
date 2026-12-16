@@ -1,0 +1,16 @@
+import * as s from '../services/table.js';
+import * as v from '../validators/table.js';
+import httpError from '../utils/httpError.js';
+const wrap=fn=>async(req,res,next)=>{try{await fn(req,res);}catch(e){next(e);}};
+const parse=(schema,value)=>{const r=schema.safeParse(value);if(!r.success)throw httpError(400,'Invalid request parameters');return r.data;};
+const id=req=>parse(v.id,req.params.id);
+export const list=wrap(async(req,res)=>res.json({success:true,data:await s.list(parse(v.query,req.query))}));
+export const get=wrap(async(req,res)=>res.json({success:true,data:await s.get(id(req))}));
+export const lookup=wrap(async(req,res)=>res.json({success:true,data:await s.lookup(parse(v.token,req.params.token))}));
+export const create=wrap(async(req,res)=>res.status(201).json({success:true,data:await s.create(req.validated)}));
+export const update=wrap(async(req,res)=>res.json({success:true,data:await s.update(id(req),req.validated)}));
+export const status=wrap(async(req,res)=>res.json({success:true,data:await s.setStatus(id(req),req.validated.status)}));
+export const remove=wrap(async(req,res)=>{await s.setStatus(id(req),'INACTIVE');res.json({success:true,message:'Table deactivated'});});
+export const regenerate=wrap(async(req,res)=>res.json({success:true,data:await s.regenerate(id(req))}));
+export const qr=wrap(async(req,res)=>{const {url,png}=await s.qr(id(req));res.json({success:true,data:{url,image:'data:image/png;base64,'+png.toString('base64')}});});
+export const download=wrap(async(req,res)=>{const {png}=await s.qr(id(req));res.set('Content-Disposition',`attachment; filename="table-${id(req)}.png"`).type('png').send(png);});
